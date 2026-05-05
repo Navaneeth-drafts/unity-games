@@ -1,0 +1,807 @@
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── CSS Variables ─────────────────────────────────────────── */
+:root {
+  --neon-blue:   #00d4ff;
+  --neon-violet: #7c3aed;
+  --neon-pink:   #ff2d78;
+  --space-dark:  #050510;
+  --glass-bg:    rgba(255, 255, 255, 0.04);
+  --glass-border: rgba(255, 255, 255, 0.08);
+}
+
+/* ─── Base Reset & Normalization ─────────────────────────────── */
+* { 
+  box-sizing: border-box; 
+  margin: 0; 
+  padding: 0; 
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--space-dark);
+  color: #e2e8f0;
+  font-family: 'Space Grotesk', 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  overflow-x: hidden;
+  color-scheme: dark;
+}
+
+/* ─── Scrollbar Normalization ────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: #0a0a1a; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(var(--neon-violet), var(--neon-blue));
+  border-radius: 10px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--neon-violet) transparent;
+}
+
+/* ─── Selection ──────────────────────────────────────────────── */
+::selection {
+  background: rgba(124, 58, 237, 0.4);
+  color: #fff;
+}
+
+/* ─── Typography ─────────────────────────────────────────────── */
+h1, h2, h3, h4, h5 { font-family: 'Syne', sans-serif; }
+
+/* ─── Utilities ──────────────────────────────────────────────── */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px) saturate(160%);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  border: 1px solid var(--glass-border);
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, var(--neon-blue) 0%, var(--neon-violet) 50%, var(--neon-pink) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-blue {
+  background: linear-gradient(135deg, #fff 0%, var(--neon-blue) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.glow-violet { box-shadow: 0 0 30px rgba(124, 58, 237, 0.6), 0 0 60px rgba(124, 58, 237, 0.3); }
+.glow-blue   { box-shadow: 0 0 30px rgba(0, 212, 255, 0.6), 0 0 60px rgba(0, 212, 255, 0.3); }
+.glow-pink   { box-shadow: 0 0 30px rgba(255, 45, 120, 0.6), 0 0 60px rgba(255, 45, 120, 0.3); }
+
+.neon-border {
+  border: 1px solid transparent;
+  background-clip: padding-box;
+  position: relative;
+}
+.neon-border::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, var(--neon-violet), var(--neon-blue), var(--neon-pink));
+  z-index: -1;
+}
+
+/* ─── Canvas ─────────────────────────────────────────────────── */
+/* pointer-events: none is CRITICAL — prevents WebGL canvases from
+   swallowing wheel/scroll events and breaking Lenis */
+canvas { display: block; pointer-events: none; }
+
+/* ─── Sections ───────────────────────────────────────────────── */
+/* overflow: hidden is intentionally removed from section —
+   it blocks Lenis/ScrollTrigger from reading scroll position correctly */
+section { position: relative; }
+
+/* ─── Custom Cursor ──────────────────────────────────────────── */
+.cursor-dot,
+.cursor-ring {
+  pointer-events: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  mix-blend-mode: screen;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.3s ease;
+}
+.cursor-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--neon-blue);
+  border-radius: 50%;
+  box-shadow: 0 0 12px var(--neon-blue), 0 0 24px var(--neon-blue);
+}
+.cursor-ring {
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid rgba(0, 212, 255, 0.6);
+  border-radius: 50%;
+  transition: width 0.3s ease, height 0.3s ease, border-color 0.3s ease;
+}
+.cursor-ring.hovering {
+  width: 60px;
+  height: 60px;
+  border-color: var(--neon-violet);
+  background: rgba(124, 58, 237, 0.08);
+}
+
+/* ─── Button ─────────────────────────────────────────────────── */
+.btn-primary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 2rem;
+  border-radius: 9999px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  background: linear-gradient(135deg, var(--neon-violet), var(--neon-blue));
+  color: #fff;
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.btn-primary:hover { transform: scale(1.04); }
+.btn-primary:hover::after { opacity: 1; }
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.8rem;
+  border-radius: 9999px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border: 1px solid rgba(0, 212, 255, 0.4);
+  background: transparent;
+  color: var(--neon-blue);
+  transition: all 0.3s ease;
+}
+.btn-outline:hover {
+  border-color: var(--neon-blue);
+  background: rgba(0, 212, 255, 0.08);
+  box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+}
+
+/* ─── Tag Chip ───────────────────────────────────────────────── */
+.tag-chip {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: rgba(124, 58, 237, 0.15);
+  border: 1px solid rgba(124, 58, 237, 0.3);
+  color: var(--neon-violet);
+}
+
+/* ─── Section Heading ────────────────────────────────────────── */
+.section-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--neon-blue);
+}
+
+/* ─── Grid Lines Background ──────────────────────────────────── */
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+/* ─── Animations ─────────────────────────────────────────────── */
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.6; }
+  50%       { opacity: 1; }
+}
+@keyframes scan-line {
+  0%   { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+@keyframes orbit {
+  from { transform: rotate(0deg) translateX(60px) rotate(0deg); }
+  to   { transform: rotate(360deg) translateX(60px) rotate(-360deg); }
+}
+
+.animate-pulse-glow { animation: pulse-glow 3s ease-in-out infinite; }
+.animate-orbit      { animation: orbit 8s linear infinite; }
+
+/* ─── CoreServices — scan-line sweep ─────────────────────────────────── */
+@keyframes scan-sweep {
+  0%   { top: -4px; opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { top: calc(100% + 4px); opacity: 0; }
+}
+.scan-line-anim {
+  animation: scan-sweep 2.8s linear infinite;
+  pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   DASHBOARD STYLES — for /app/* routes (DashboardShell + pages)
+   These use "dash-" prefix to avoid conflicts with landing page styles.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── Dashboard Root Layout ── */
+.dashboard-root {
+  display: flex;
+  min-height: 100dvh;
+  background: #05060a;
+  background-image:
+    radial-gradient(ellipse 120% 80% at 50% -20%, rgba(45, 123, 255, 0.12), transparent),
+    radial-gradient(ellipse 60% 40% at 100% 0%, rgba(139, 92, 246, 0.08), transparent);
+  color: #e8ebf4;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  cursor: auto;
+}
+
+/* ── Sidebar ── */
+.dash-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  width: 224px;
+  flex-shrink: 0;
+  display: none;
+  flex-direction: column;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(11, 13, 20, 0.4);
+  padding: 20px 12px;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  overflow-y: auto;
+}
+@media (min-width: 1024px) {
+  .dash-sidebar { display: flex; }
+}
+
+.dash-sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  margin-bottom: 32px;
+}
+.dash-logo-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #2d7bff, #8b5cf6);
+  box-shadow: 0 0 24px -8px rgba(45, 123, 255, 0.45);
+  color: white;
+}
+.dash-logo-title {
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: white;
+}
+.dash-logo-sub {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #a7b0c8;
+}
+
+.dash-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.dash-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #a7b0c8;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+.dash-nav-link:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #e8ebf4;
+}
+.dash-nav-link--active {
+  background: rgba(45, 123, 255, 0.15);
+  color: white;
+  box-shadow: inset 0 0 0 1px rgba(45, 123, 255, 0.35);
+}
+
+.dash-back-link {
+  display: block;
+  margin-top: auto;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #a7b0c8;
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.dash-back-link:hover { color: #2d7bff; }
+
+/* ── Main Column ── */
+.dash-main-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  padding-bottom: 80px;
+}
+@media (min-width: 1024px) {
+  .dash-main-col { padding-bottom: 0; }
+}
+
+/* ── Top Bar ── */
+.dash-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(5, 6, 10, 0.8);
+  padding: 12px 16px;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+@media (min-width: 1024px) {
+  .dash-topbar { padding: 12px 32px; }
+}
+
+.dash-topbar-left {
+  min-width: 0;
+  flex: 1;
+}
+.dash-topbar-mobile-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: white;
+}
+@media (min-width: 1024px) {
+  .dash-topbar-mobile-title { display: none; }
+}
+.dash-topbar-subtitle {
+  display: none;
+  font-size: 14px;
+  color: #a7b0c8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (min-width: 640px) {
+  .dash-topbar-subtitle { display: block; }
+}
+
+.dash-topbar-right {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.dash-credits-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(232, 184, 74, 0.25);
+  background: rgba(232, 184, 74, 0.12);
+  padding: 6px 12px;
+  text-decoration: none;
+}
+.dash-credits-label {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: #e8b84a;
+}
+.dash-credits-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+}
+
+.dash-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #12151f;
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+  text-decoration: none;
+}
+
+.dash-chip {
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 8px 12px;
+  font-size: 12px;
+  color: #a7b0c8;
+}
+
+/* ── Content Area ── */
+.dash-content {
+  flex: 1;
+  padding: 24px 16px;
+}
+@media (min-width: 1024px) {
+  .dash-content { padding: 32px; }
+}
+
+/* ── Mobile Bottom Bar ── */
+.dash-mobile-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(5, 6, 10, 0.95);
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+@media (min-width: 1024px) {
+  .dash-mobile-bar { display: none; }
+}
+.dash-mobile-link {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 0;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #a7b0c8;
+  text-decoration: none;
+}
+.dash-mobile-link--active { color: #2d7bff; }
+
+/* ── Dashboard Glass ── */
+.dash-glass {
+  border: 1px solid var(--glass-border);
+  background: rgba(5, 5, 16, 0.5);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.02) inset,
+    0 20px 50px -24px rgba(0, 0, 0, 0.65);
+  border-radius: 16px;
+  padding: 20px;
+}
+.dash-glass-hover {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.dash-glass-hover:hover {
+  border-color: rgba(45, 123, 255, 0.25);
+  box-shadow:
+    0 0 0 1px rgba(45, 123, 255, 0.08) inset,
+    0 24px 60px -20px rgba(45, 123, 255, 0.12);
+}
+
+/* ── Dashboard Buttons ── */
+.dash-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--neon-violet), var(--neon-blue));
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 0 24px -8px rgba(124, 58, 237, 0.5);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.dash-btn-primary:hover { transform: scale(1.03); }
+.dash-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.dash-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.05);
+  color: white;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+.dash-btn-outline:hover { background: rgba(255, 255, 255, 0.1); }
+
+.dash-btn-accent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(232, 184, 74, 0.4);
+  background: rgba(232, 184, 74, 0.15);
+  color: #e8b84a;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+.dash-btn-accent:hover { background: rgba(232, 184, 74, 0.25); }
+
+.dash-btn-sm { padding: 8px 12px; font-size: 13px; }
+
+/* ── Dashboard Text ── */
+.dash-heading {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  color: white;
+  letter-spacing: -0.02em;
+}
+.dash-text-muted { color: #a7b0c8; font-size: 14px; }
+
+/* ── Dashboard Form Controls ── */
+.dash-form-label {
+  display: block;
+  font-size: 14px;
+  color: #a7b0c8;
+}
+.dash-input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: rgba(5, 5, 16, 0.6);
+  color: #e2e8f0;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  font-family: 'Space Grotesk', sans-serif;
+}
+.dash-input:focus {
+  border-color: rgba(0, 212, 255, 0.4);
+  box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+}
+
+.dash-error-msg {
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  font-size: 14px;
+}
+
+/* ── Dashboard Cards & Grids ── */
+.dash-stat-card {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(18, 21, 31, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.dash-game-card {
+  min-width: 200px;
+  max-width: 240px;
+  flex-shrink: 0;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(18, 21, 31, 0.8);
+  padding: 16px;
+}
+
+.dash-scroll-row {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin: 0 -4px;
+  scrollbar-width: thin;
+}
+
+.dash-grid-3 {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 640px) {
+  .dash-grid-3 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1024px) {
+  .dash-grid-3 { grid-template-columns: repeat(3, 1fr); }
+}
+
+.dash-grid-4 {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 640px) {
+  .dash-grid-4 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1024px) {
+  .dash-grid-4 { grid-template-columns: repeat(4, 1fr); }
+}
+
+.dash-flex-between {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+@media (min-width: 640px) {
+  .dash-flex-between {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.dash-quick-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(18, 21, 31, 0.6);
+  padding: 16px;
+  text-decoration: none;
+  transition: border-color 0.2s;
+}
+.dash-quick-card:hover { border-color: rgba(45, 123, 255, 0.35); }
+.dash-quick-card-bg {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  filter: blur(32px);
+  transition: opacity 0.3s;
+}
+.dash-quick-card:hover .dash-quick-card-bg { opacity: 0.4; }
+
+/* ── Badge Styles ── */
+.dash-badge-hot {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+}
+.dash-badge-new {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: rgba(45, 123, 255, 0.15);
+  color: #2d7bff;
+}
+
+/* ── Auth Pages ── */
+.dash-auth-page {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  background: var(--space-dark);
+  background-image:
+    radial-gradient(ellipse 120% 80% at 50% -20%, rgba(124, 58, 237, 0.1), transparent),
+    radial-gradient(ellipse 60% 40% at 100% 0%, rgba(0, 212, 255, 0.06), transparent);
+  padding: 40px 16px;
+  font-family: 'Space Grotesk', sans-serif;
+  color: #e2e8f0;
+  cursor: auto;
+}
+.dash-auth-container {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 448px;
+  flex: 1;
+}
+.dash-auth-logo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 12px;
+  padding: 4px 8px;
+  color: rgba(200,210,230,0.6);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.dash-auth-logo-link:hover { color: #e2e8f0; }
+.dash-auth-logo-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--neon-violet), var(--neon-blue));
+  box-shadow: 0 0 24px -8px rgba(124, 58, 237, 0.5), 0 0 40px -12px rgba(0, 212, 255, 0.2);
+  color: white;
+}
+.dash-auth-logo-text {
+  font-family: 'Syne', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: white;
+}
+.dash-auth-card {
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 24px 80px -32px rgba(0, 0, 0, 0.55);
+}
+
+/* ── Reduced Motion ── */
+@media (prefers-reduced-motion: reduce) {
+  .dash-glass-hover,
+  .dash-quick-card,
+  .dash-btn-primary,
+  .dash-btn-outline,
+  .dash-btn-accent {
+    transition: none !important;
+  }
+}
